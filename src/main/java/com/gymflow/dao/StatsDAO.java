@@ -53,6 +53,13 @@ public class StatsDAO {
         return countQuery("SELECT COUNT(*) FROM attendance WHERE att_date = CURDATE()");
     }
 
+    /** Members with no check-in recorded today. */
+    public int todayAbsent() {
+        return countQuery("SELECT COUNT(*) FROM users u WHERE u.role = 'MEMBER' "
+                + "AND NOT EXISTS (SELECT 1 FROM attendance a "
+                + "WHERE a.member_id = u.id AND a.att_date = CURDATE())");
+    }
+
     /** Money collected today. */
     public double todayCollections() {
         return sumQuery("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payment_date = CURDATE()");

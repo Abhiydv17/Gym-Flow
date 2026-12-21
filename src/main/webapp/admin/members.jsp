@@ -41,7 +41,7 @@
                     <c:set var="ms" value="${null}"/>
                     <c:forEach var="m" items="${memberships}"><c:if test="${m.memberId == u.id}"><c:set var="ms" value="${m}"/></c:if></c:forEach>
                     <td>${empty ms ? '—' : ms.planName}</td>
-                    <td>${empty ms or empty ms.trainerName ? '—' : ms.trainerName}</td>
+                    <td><c:choose><c:when test="${empty ms or empty ms.trainerName}"><span class="badge bg-secondary">No trainer</span></c:when><c:otherwise>${ms.trainerName}</c:otherwise></c:choose></td>
                     <td>${empty ms ? '—' : ms.endDate}</td>
                     <td>
                         <c:choose>
@@ -77,9 +77,9 @@
                             <select class="form-select" name="planId">
                                 <c:forEach var="p" items="${plans}"><option value="${p.id}">${p.name} - ₹${p.price}</option></c:forEach>
                             </select></div>
-                        <div class="col-md-4"><label class="form-label">Trainer (optional)</label>
+                        <div class="col-md-4"><label class="form-label">Trainer</label>
                             <select class="form-select" name="trainerId">
-                                <option value="">— none —</option>
+                                <option value="" selected>Without trainer (no trainer)</option>
                                 <c:forEach var="t" items="${trainers}"><option value="${t.id}">${t.name}</option></c:forEach>
                             </select></div>
                         <div class="col-md-4"><label class="form-label">Start date (new only)</label>
@@ -89,7 +89,8 @@
                                 <option value="create">New membership</option>
                                 <option value="renew">Renew (starts after current ends)</option>
                             </select></div>
-                        <div class="col-12"><button type="submit" class="btn btn-danger w-100">Save Membership</button></div>
+                        <div class="col-md-6"><button type="submit" class="btn btn-danger w-100">Save Membership</button></div>
+                        <div class="col-md-6"><button type="submit" name="withoutTrainer" value="1" class="btn btn-outline-primary w-100">Membership Without Trainer</button></div>
                     </form>
                 </div>
             </div>

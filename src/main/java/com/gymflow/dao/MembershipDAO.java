@@ -98,6 +98,14 @@ public class MembershipDAO {
 
     /** Renews: starts the day after the current membership ends, or today if it already expired. */
     public boolean renewMembership(int memberId, int planId, Integer trainerId) {
+        return renewMembership(memberId, planId, trainerId, false);
+    }
+
+    /**
+     * Renews. When withoutTrainer is true the new membership deliberately has
+     * NO trainer (trainer_id NULL) - the old trainer is not carried over.
+     */
+    public boolean renewMembership(int memberId, int planId, Integer trainerId, boolean withoutTrainer) {
         Membership current = getLatestMembership(memberId);
         LocalDate start;
         if (current != null && current.getEndDate().toLocalDate().isAfter(LocalDate.now())) {
@@ -105,7 +113,9 @@ public class MembershipDAO {
         } else {
             start = LocalDate.now();
         }
-        if (trainerId == null && current != null) {
+        if (withoutTrainer) {
+            trainerId = null;
+        } else if (trainerId == null && current != null) {
             trainerId = current.getTrainerId(); // keep the same trainer on renewal
         }
         return createMembership(memberId, planId, start, trainerId);

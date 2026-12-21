@@ -43,6 +43,19 @@ public class AttendanceDAO {
         }
     }
 
+    /** Removes today's mark (owner unticked the member). Returns false if there was no mark. */
+    public boolean unmarkToday(int memberId) {
+        String sql = "DELETE FROM attendance WHERE member_id = ? AND att_date = CURDATE()";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, memberId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     /** Member IDs already marked present today - used to render the trainer's checklist. */
     public Set<Integer> getPresentMemberIdsToday() {
         Set<Integer> set = new HashSet<>();

@@ -24,12 +24,16 @@ public class MembershipServlet extends HttpServlet {
         int memberId = Integer.parseInt(req.getParameter("memberId"));
         int planId = Integer.parseInt(req.getParameter("planId"));
         String trainerParam = req.getParameter("trainerId");
-        Integer trainerId = (trainerParam == null || trainerParam.isEmpty()) ? null : Integer.parseInt(trainerParam);
+        // "Membership Without Trainer" button, or the dropdown's no-trainer
+        // option (empty value): trainer_id stays NULL, never forced.
+        boolean withoutTrainer = req.getParameter("withoutTrainer") != null
+                || trainerParam == null || trainerParam.isEmpty();
+        Integer trainerId = withoutTrainer ? null : Integer.parseInt(trainerParam);
         String action = req.getParameter("action");
 
         boolean ok;
         if ("renew".equals(action)) {
-            ok = membershipDAO.renewMembership(memberId, planId, trainerId);
+            ok = membershipDAO.renewMembership(memberId, planId, trainerId, withoutTrainer);
         } else {
             String startParam = req.getParameter("startDate");
             LocalDate start = (startParam == null || startParam.isEmpty())

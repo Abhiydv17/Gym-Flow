@@ -145,3 +145,10 @@ footer.gf-footer .gf-logo{color:var(--gf-neon);font-weight:800}
   .navbar .nav-link{margin:.25rem 0}
   .gf-auth{margin-top:1.6rem}
 }
+
+/* Attendance checklist */
+.gf-check{width:1.45rem;height:1.45rem;cursor:pointer;background-color:#0a120d;
+  border:1px solid var(--gf-line);accent-color:var(--gf-neon2)}
+.gf-check:checked{background-color:var(--gf-neon2);border-color:var(--gf-neon);
+  box-shadow:0 0 12px rgba(34,255,136,.55)}
+.gf-check:focus{box-shadow:0 0 0 .22rem rgba(34,255,136,.25);border-color:var(--gf-neon)}

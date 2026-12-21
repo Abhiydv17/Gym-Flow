@@ -27,6 +27,7 @@ public class AdminDashboardServlet extends HttpServlet {
         req.setAttribute("totalTrainers", statsDAO.totalTrainers());
         req.setAttribute("activeMemberships", statsDAO.activeMemberships());
         req.setAttribute("todayAttendance", statsDAO.todayAttendance());
+        req.setAttribute("todayAbsent", statsDAO.todayAbsent());
         req.setAttribute("todayCollections", statsDAO.todayCollections());
         req.setAttribute("monthCollections", statsDAO.monthCollections());
         req.setAttribute("overdueCount", statsDAO.overdueFeesCount());

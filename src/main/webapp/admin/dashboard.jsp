@@ -10,7 +10,7 @@
         <div class="col-md-3"><div class="card stat-card shadow-sm bg-success text-white"><div class="card-body">
             <h2>${activeMemberships}</h2><p class="mb-0">Active memberships</p></div></div></div>
         <div class="col-md-3"><div class="card stat-card shadow-sm bg-info text-white"><div class="card-body">
-            <h2>${todayAttendance}</h2><p class="mb-0">Check-ins today</p></div></div></div>
+            <h2>${todayAttendance} <small class="text-muted">present · ${todayAbsent} absent</small></h2><p class="mb-0">Attendance today</p></div></div></div>
         <div class="col-md-3"><div class="card stat-card shadow-sm bg-danger text-white"><div class="card-body">
             <h2>${overdueCount}</h2><p class="mb-0">Fees overdue</p></div></div></div>
         <div class="col-md-3"><div class="card stat-card shadow-sm bg-warning"><div class="card-body">
