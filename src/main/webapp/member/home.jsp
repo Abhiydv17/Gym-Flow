@@ -5,6 +5,9 @@
 
     <c:if test="${param.msg == 'weight_logged'}"><div class="alert alert-success">Weight logged. Keep it up!</div></c:if>
     <c:if test="${param.msg == 'weight_failed'}"><div class="alert alert-danger">Could not log the weight.</div></c:if>
+    <c:if test="${param.msg == 'payment_claimed'}"><div class="alert alert-success">Payment submitted for verification. The gym owner will confirm it shortly.</div></c:if>
+    <c:if test="${param.msg == 'payment_claim_failed'}"><div class="alert alert-danger">Could not submit the payment. Please try again or pay at the gym desk.</div></c:if>
+    <c:if test="${param.msg == 'pay_unavailable'}"><div class="alert alert-warning">That fee is not available for online payment.</div></c:if>
 
     <div class="card shadow-sm mt-3">
         <div class="card-header fw-bold">My membership</div>
@@ -38,7 +41,7 @@
                 <div class="card-header fw-bold">💳 My fees</div>
                 <div class="card-body">
                     <table class="table table-striped align-middle mb-0">
-                        <thead class="table-dark"><tr><th>Due date</th><th>Amount</th><th>Status</th></tr></thead>
+                        <thead class="table-dark"><tr><th>Due date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
                         <tbody>
                         <c:forEach var="f" items="${fees}">
                             <tr>
@@ -47,9 +50,15 @@
                                 <td>
                                     <c:choose>
                                         <c:when test="${f.status == 'PAID'}"><span class="badge bg-success">PAID</span></c:when>
+                                        <c:when test="${f.status == 'VERIFY_PENDING'}"><span class="badge bg-info">VERIFYING</span></c:when>
                                         <c:when test="${f.overdue}"><span class="badge bg-danger">OVERDUE</span></c:when>
                                         <c:otherwise><span class="badge bg-warning text-dark">PENDING</span></c:otherwise>
                                     </c:choose>
+                                </td>
+                                <td>
+                                    <c:if test="${f.status == 'PENDING'}">
+                                        <a class="btn btn-success btn-sm" href="payfee?feeId=${f.id}">💳 Pay via UPI</a>
+                                    </c:if>
                                 </td>
                             </tr>
                         </c:forEach>

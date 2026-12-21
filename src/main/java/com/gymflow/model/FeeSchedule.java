@@ -11,7 +11,7 @@ public class FeeSchedule {
     private String memberPhone;
     private Date dueDate;
     private double amount;
-    private String status;   // PENDING or PAID
+    private String status;   // PENDING, VERIFY_PENDING (member paid via UPI, owner to verify) or PAID
     private Date paidDate;
 
     public FeeSchedule() {

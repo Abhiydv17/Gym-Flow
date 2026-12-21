@@ -152,3 +152,10 @@ footer.gf-footer .gf-logo{color:var(--gf-neon);font-weight:800}
 .gf-check:checked{background-color:var(--gf-neon2);border-color:var(--gf-neon);
   box-shadow:0 0 12px rgba(34,255,136,.55)}
 .gf-check:focus{box-shadow:0 0 0 .22rem rgba(34,255,136,.25);border-color:var(--gf-neon)}
+
+/* UPI payment page */
+.gf-amount{font-size:2.2rem;font-weight:900;color:var(--gf-neon);
+  text-shadow:0 0 18px rgba(34,255,136,.45);line-height:1.1}
+.gf-qr{display:inline-block;background:#fff;padding:14px;border-radius:16px;
+  box-shadow:0 0 24px rgba(34,255,136,.35);line-height:0}
+.gf-qr img,.gf-qr canvas{display:block}

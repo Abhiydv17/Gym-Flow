@@ -24,7 +24,7 @@
         <div class="col-md-4 mb-3">
             <div class="card h-100 shadow-sm"><div class="card-body">
                 <h5>🔔 Smart alerts</h5>
-                <p class="text-muted">Overdue fees, fees due in 3 days and memberships expiring in 7 days surface on their own - each with a one-click WhatsApp reminder.</p>
+                <p class="text-muted">Overdue fees, fees due in 3 days and memberships in their last 5 days surface on their own - each with a one-click WhatsApp reminder.</p>
             </div></div>
         </div>
         <div class="col-md-4 mb-3">

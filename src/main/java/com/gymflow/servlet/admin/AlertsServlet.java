@@ -22,7 +22,7 @@ import java.util.List;
  * AUTOMATION: the Alerts page is generated live from the data -
  *   - fees already overdue
  *   - fees due within the next 3 days
- *   - memberships expiring within the next 7 days
+ *   - memberships in their last 5 days before expiry
  * Every alert carries a ready-made WhatsApp link (wa.me) with the
  * reminder message pre-filled, so the owner reminds a member in 1 click.
  */
@@ -53,7 +53,7 @@ public class AlertsServlet extends HttpServlet {
                     "Fee of ₹" + f.getAmount() + " due on " + f.getDueDate(), waLink(f.getMemberPhone(), msg)));
         }
 
-        for (Membership m : membershipDAO.getExpiringWithin(7)) {
+        for (Membership m : membershipDAO.getExpiringWithin(5)) {
             String phone = phoneOf(m.getMemberId());
             String msg = "Hi " + m.getMemberName() + ", your GymFlow membership (" + m.getPlanName()
                     + ") expires on " + m.getEndDate() + ". Renew soon so your workouts don't stop. "
@@ -64,6 +64,7 @@ public class AlertsServlet extends HttpServlet {
         }
 
         req.setAttribute("alerts", alerts);
+        req.setAttribute("pendingVerifications", feeDAO.getPendingVerifications());
         req.getRequestDispatcher("/admin/alerts.jsp").forward(req, resp);
     }
 

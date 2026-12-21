@@ -3,6 +3,7 @@ package com.gymflow.dao;
 import com.gymflow.model.FeeSchedule;
 import com.gymflow.model.Payment;
 import com.gymflow.util.DBConnection;
+import com.gymflow.util.SchemaMigrator;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -52,10 +53,11 @@ public class FeeDAO {
         return list;
     }
 
-    /** All fees, unpaid first - the owner's fee desk. */
+    /** All fees, verification-pending first, then unpaid, then paid - the owner's fee desk. */
     public List<FeeSchedule> getAllFees() {
         List<FeeSchedule> list = new ArrayList<>();
-        String sql = FEE_SELECT + "ORDER BY (f.status = 'PAID'), f.due_date";
+        String sql = FEE_SELECT + "ORDER BY CASE f.status WHEN 'VERIFY_PENDING' THEN 0 "
+                + "WHEN 'PENDING' THEN 1 ELSE 2 END, f.due_date";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -147,6 +149,104 @@ public class FeeDAO {
                 e.printStackTrace();
                 return false;
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * Member claims they paid this fee via UPI from their dashboard.
+     * SECURITY: this never marks the fee PAID - it only moves it to
+     * VERIFY_PENDING until the owner checks their UPI account and approves.
+     * Only the fee's own member can claim, and only while it is PENDING.
+     */
+    public boolean claimUpiPayment(int feeId, int memberId) {
+        SchemaMigrator.ensure();
+        String sql = "UPDATE fee_schedule SET status = 'VERIFY_PENDING' "
+                + "WHERE id = ? AND member_id = ? AND status = 'PENDING'";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, feeId);
+            ps.setInt(2, memberId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /** UPI payments members have claimed, waiting for the owner to verify. */
+    public List<FeeSchedule> getPendingVerifications() {
+        SchemaMigrator.ensure();
+        List<FeeSchedule> list = new ArrayList<>();
+        String sql = FEE_SELECT + "WHERE f.status = 'VERIFY_PENDING' ORDER BY f.due_date";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(mapFee(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    /**
+     * Owner verified the UPI payment arrived: fee -> PAID today, plus a
+     * payments row (method UPI). One transaction. Only VERIFY_PENDING fees.
+     */
+    public boolean approveUpiPayment(int feeId, String verifiedBy) {
+        SchemaMigrator.ensure();
+        FeeSchedule fee = getFeeById(feeId);
+        if (fee == null || !"VERIFY_PENDING".equals(fee.getStatus())) return false;
+
+        String updateFee = "UPDATE fee_schedule SET status = 'PAID', paid_date = CURDATE() "
+                + "WHERE id = ? AND status = 'VERIFY_PENDING'";
+        String insertPayment = "INSERT INTO payments (fee_id, member_id, amount, payment_date, method, recorded_by) "
+                + "VALUES (?, ?, ?, CURDATE(), 'UPI', ?)";
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                int updated;
+                try (PreparedStatement ps = con.prepareStatement(updateFee)) {
+                    ps.setInt(1, feeId);
+                    updated = ps.executeUpdate();
+                }
+                if (updated == 0) {
+                    con.rollback();
+                    return false;
+                }
+                try (PreparedStatement ps = con.prepareStatement(insertPayment)) {
+                    ps.setInt(1, feeId);
+                    ps.setInt(2, fee.getMemberId());
+                    ps.setDouble(3, fee.getAmount());
+                    ps.setString(4, fee.getMemberName() + " via UPI (verified by " + verifiedBy + ")");
+                    ps.executeUpdate();
+                }
+                con.commit();
+                return true;
+            } catch (SQLException e) {
+                con.rollback();
+                e.printStackTrace();
+                return false;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /** Owner could not find the UPI payment: fee goes back to PENDING. */
+    public boolean rejectUpiPayment(int feeId) {
+        SchemaMigrator.ensure();
+        String sql = "UPDATE fee_schedule SET status = 'PENDING' "
+                + "WHERE id = ? AND status = 'VERIFY_PENDING'";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, feeId);
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;

@@ -21,6 +21,7 @@ public class FeesServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setAttribute("fees", feeDAO.getAllFees());
         req.setAttribute("payments", feeDAO.getAllPayments());
+        req.setAttribute("pendingVerifications", feeDAO.getPendingVerifications());
         req.getRequestDispatcher("/admin/fees.jsp").forward(req, resp);
     }
 }

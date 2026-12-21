@@ -53,11 +53,23 @@ CREATE TABLE IF NOT EXISTS fee_schedule (
     member_id INT NOT NULL,
     due_date DATE NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
-    status VARCHAR(10) NOT NULL DEFAULT 'PENDING',  -- PENDING / PAID
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',  -- PENDING / VERIFY_PENDING (member paid via UPI, owner to verify) / PAID
     paid_date DATE NULL,
     FOREIGN KEY (membership_id) REFERENCES memberships(id) ON DELETE CASCADE,
     FOREIGN KEY (member_id) REFERENCES users(id)
 );
+
+-- Migration for existing installs (safe to re-run): widen status for VERIFY_PENDING.
+-- The app also applies this automatically on first use (SchemaMigrator).
+ALTER TABLE fee_schedule MODIFY status VARCHAR(20) NOT NULL DEFAULT 'PENDING';
+
+-- ---------- Gym settings (owner's UPI ID for member fee payments) ----------
+CREATE TABLE IF NOT EXISTS settings (
+    id INT PRIMARY KEY,
+    gym_name VARCHAR(100) NOT NULL DEFAULT 'GymFlow (Demo)',  -- payee name in member's UPI app
+    upi_id VARCHAR(100) NOT NULL DEFAULT 'gymflow@upi'        -- DEMO placeholder - owner sets real UPI ID in Settings
+);
+INSERT IGNORE INTO settings (id, gym_name, upi_id) VALUES (1, 'GymFlow (Demo)', 'gymflow@upi');
 
 -- ---------- Payments ----------
 CREATE TABLE IF NOT EXISTS payments (

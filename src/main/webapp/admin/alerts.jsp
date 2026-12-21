@@ -2,10 +2,45 @@
 
 <div class="container mt-4">
     <h3>🔔 Today's Alerts</h3>
-    <p class="text-muted">Generated automatically: overdue fees, fees due within 3 days, and memberships expiring within 7 days.
+    <p class="text-muted">Generated automatically: overdue fees, fees due within 3 days, and memberships in their last 5 days.
         Every row has a WhatsApp reminder with the message already written - just click and send.</p>
 
     <c:if test="${param.msg == 'fee_paid'}"><div class="alert alert-success">Payment recorded.</div></c:if>
+    <c:if test="${param.msg == 'upi_approved'}"><div class="alert alert-success">UPI payment verified - fee marked PAID.</div></c:if>
+    <c:if test="${param.msg == 'upi_rejected'}"><div class="alert alert-warning">UPI payment rejected - fee is back to PENDING.</div></c:if>
+    <c:if test="${param.msg == 'upi_verify_failed'}"><div class="alert alert-danger">Could not update that payment (it may already be verified).</div></c:if>
+
+    <c:if test="${not empty pendingVerifications}">
+        <h5 class="mt-4">💳 UPI payments awaiting verification</h5>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark"><tr><th>Member</th><th>Phone</th><th>Amount</th><th>Verify</th></tr></thead>
+                <tbody>
+                <c:forEach var="f" items="${pendingVerifications}">
+                    <tr>
+                        <td>${f.memberName}</td>
+                        <td>${f.memberPhone}</td>
+                        <td>₹ ${f.amount}</td>
+                        <td>
+                            <form class="d-inline" action="verifyfee" method="post">
+                                <input type="hidden" name="feeId" value="${f.id}">
+                                <input type="hidden" name="action" value="approve">
+                                <input type="hidden" name="back" value="alerts">
+                                <button type="submit" class="btn btn-success btn-sm">✅ Approve</button>
+                            </form>
+                            <form class="d-inline" action="verifyfee" method="post">
+                                <input type="hidden" name="feeId" value="${f.id}">
+                                <input type="hidden" name="action" value="reject">
+                                <input type="hidden" name="back" value="alerts">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                </c:forEach>
+                </tbody>
+            </table>
+        </div>
+    </c:if>
 
     <c:choose>
         <c:when test="${empty alerts}"><div class="alert alert-success mt-3">All clear - nothing needs attention today. 🎉</div></c:when>

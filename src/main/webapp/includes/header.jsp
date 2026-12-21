@@ -28,6 +28,7 @@
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/admin/fees">Fees</a></li>
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/admin/attendance">Attendance</a></li>
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/admin/alerts">Alerts 🔔</a></li>
+                        <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/admin/settings">Settings ⚙️</a></li>
                     </c:when>
                     <c:when test="${sessionScope.user.trainer}">
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/trainer/dashboard">My Members</a></li>

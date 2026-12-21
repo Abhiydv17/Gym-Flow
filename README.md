@@ -41,6 +41,8 @@ filters, with passwords stored as SHA-256 hashes.
 - CRUD for trainers and members
 - Create / renew memberships and assign trainers to members
 - Fee desk — full fee schedule + payment history; record a payment in one click (Cash / UPI / Card)
+- **UPI verification** — members pay fees from their own dashboard via QR/UPI link; the fee waits as VERIFYING until the owner checks their UPI account and approves (no gateway, no commission)
+- **Settings** — set the gym name + UPI ID members pay to
 - Attendance overview for any date
 - **Alerts page** with one-click WhatsApp reminders
 
@@ -52,6 +54,7 @@ filters, with passwords stored as SHA-256 hashes.
 
 ### 🙋 Member
 - Membership status, expiry date, fee schedule and payment history
+- **Pay fees online** — "Pay via UPI" on any pending fee: scan the QR (amount pre-filled) or tap to open GPay/PhonePe/Paytm, then "I have paid" for owner verification
 - Assigned workout and diet plans
 - Own attendance history
 - Weight logging to build a progress record
@@ -69,7 +72,7 @@ filters, with passwords stored as SHA-256 hashes.
    month (plan price ÷ duration) with due dates and `PENDING` status, inside the same database
    transaction. Recording a payment flips the row to `PAID` and writes the payment record.
 3. **Automatic alerts + WhatsApp reminders** — the Alerts page rebuilds itself on every visit
-   from live data: overdue fees, fees due within 3 days, memberships expiring within 7 days.
+   from live data: overdue fees, fees due within 3 days, memberships in their last 5 days.
    Every row carries a ready-made `wa.me` link with the message (amount + date) pre-filled.
 4. **One-click plan templates** — seeded workout + diet templates for each goal (Weight Loss,
    Weight Gain, Muscle Gain, Maintenance); the trainer assigns the matching template in one click.
@@ -147,12 +150,14 @@ Gym-Flow/
 | Owner | `/admin/plans`, `/admin/members`, `/admin/trainers` | CRUD management |
 | Owner | `/admin/membership`, `/admin/assigntrainer` | Memberships and trainer assignment |
 | Owner | `/admin/fees`, `/admin/payfee` | Fee schedule and payment recording |
+| Owner | `/admin/verifyfee`, `/admin/settings` | Approve/reject member UPI payments; gym UPI ID settings |
 | Owner | `/admin/attendance` | Attendance overview by date |
 | Owner | `/admin/alerts` | Overdue / due-soon / expiring alerts with WhatsApp links |
 | Trainer | `/trainer/dashboard` | Assigned members with live status |
 | Trainer | `/trainer/attendance` | Mark today's attendance |
 | Trainer | `/trainer/memberplans` | Workout/diet plans and templates |
 | Member | `/member/home` | Status, fees, plans, attendance |
+| Member | `/member/payfee` | Pay a pending fee via UPI QR / UPI app link |
 | Member | `/member/logweight` | Weight-progress logging |
 
 ## 🗄️ Database
