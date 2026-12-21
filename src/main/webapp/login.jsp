@@ -1,9 +1,9 @@
 <%@ include file="includes/header.jsp" %>
 
-<div class="container mt-5" style="max-width: 480px;">
+<div class="gf-auth">
     <div class="card shadow">
         <div class="card-body p-4">
-            <h3 class="mb-3 text-center">Login to GymFlow</h3>
+            <div class="gf-auth-brand"><div class="gf-logo">🏋️</div><h3>Login to GymFlow</h3><p>Welcome back, champion 💪</p></div>
             <c:if test="${param.error == 'invalid'}"><div class="alert alert-danger">Invalid email or password.</div></c:if>
             <c:if test="${param.msg == 'registered'}"><div class="alert alert-success">Account created. Please log in.</div></c:if>
             <form action="login" method="post">

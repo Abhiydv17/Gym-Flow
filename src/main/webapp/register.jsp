@@ -1,9 +1,9 @@
 <%@ include file="includes/header.jsp" %>
 
-<div class="container mt-5" style="max-width: 520px;">
+<div class="gf-auth">
     <div class="card shadow">
         <div class="card-body p-4">
-            <h3 class="mb-3 text-center">Join GymFlow</h3>
+            <div class="gf-auth-brand"><div class="gf-logo">🏋️</div><h3>Join GymFlow</h3><p>Start your fitness journey today 🔥</p></div>
             <c:if test="${param.error == 'exists'}"><div class="alert alert-danger">That email is already registered. Please log in.</div></c:if>
             <form action="register" method="post">
                 <div class="mb-3">

@@ -2,7 +2,8 @@
 
 <div class="hero py-5">
     <div class="container">
-        <h1 class="display-5 fw-bold">Run your gym on autopilot</h1>
+        <span class="gf-kicker">⚡ Gym Management &amp; Automation</span>
+        <h1 class="display-5 fw-bold">Run your gym on <span class="gf-accent">autopilot</span></h1>
         <p class="lead">GymFlow manages members, trainers, fees and attendance - and automates the
             boring parts: fee schedules, expiry alerts and WhatsApp payment reminders.</p>
         <c:if test="${empty sessionScope.user}">
