@@ -208,14 +208,12 @@ INSERT INTO fee_schedule (membership_id, member_id, due_date, amount, status, pa
 (6, 9, CURDATE() - INTERVAL 10 DAY + INTERVAL 1 MONTH, 833.33, 'PENDING', NULL),
 (6, 9, CURDATE() - INTERVAL 10 DAY + INTERVAL 2 MONTH, 833.33, 'PENDING', NULL);
 
--- ---------- Payments (mirror the PAID fee rows; fee ids follow insert order) ----------
-INSERT INTO payments (fee_id, member_id, amount, payment_date, method, recorded_by) VALUES
-(1, 4, 833.33, CURDATE() - INTERVAL 58 DAY, 'Cash', 'Admin'),
-(2, 4, 833.33, CURDATE(), 'UPI', 'Admin'),
-(4, 5, 1000.00, CURDATE() - INTERVAL 26 DAY, 'Card', 'Admin'),
-(6, 7, 833.33, CURDATE() - INTERVAL 35 DAY, 'UPI', 'Admin'),
-(9, 8, 666.67, CURDATE() - INTERVAL 20 DAY, 'Cash', 'Admin'),
-(21, 9, 833.33, CURDATE() - INTERVAL 10 DAY, 'UPI', 'Admin');
+-- ---------- Payments (mirror the PAID fee rows; look fee ids up, never assume them) ----------
+INSERT INTO payments (fee_id, member_id, amount, payment_date, method, recorded_by)
+SELECT id, member_id, amount, paid_date,
+       CASE member_id WHEN 4 THEN 'UPI' WHEN 5 THEN 'Card' WHEN 7 THEN 'UPI' ELSE 'Cash' END,
+       'Admin'
+FROM fee_schedule WHERE status = 'PAID';
 
 -- ---------- Attendance ----------
 INSERT INTO attendance (member_id, att_date, marked_by) VALUES
